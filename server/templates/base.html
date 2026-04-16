@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ReCred{% endblock %}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0d0d0d;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      background: #111;
+      border-bottom: 1px solid #1a1a1a;
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+    .logo .re   { color: #1db954; }
+    .logo .cred { color: #B8860B; }
+    nav a { color: #ccc; text-decoration: none; margin-left: 22px; font-size: 14px; transition: color .2s; }
+    nav a:hover { color: #1db954; }
+
+    /* ── Layout ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+
+    /* ── Cards ── */
+    .card {
+      background: #161616;
+      border: 1px solid #222;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+    }
+
+    /* ── Alerts ── */
+    .flash-wrap { margin-bottom: 18px; }
+    .alert {
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .alert-success { background: rgba(29,185,84,.15); border-left: 3px solid #1db954; }
+    .alert-error   { background: rgba(255,80,80,.15);  border-left: 3px solid #f55;  }
+    .alert-warning { background: rgba(255,200,0,.12);  border-left: 3px solid #ffc;  }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      background: #1db954;
+      color: #000;
+      font-weight: 700;
+      padding: 11px 28px;
+      border: none;
+      border-radius: 30px;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .btn:hover { background: #23e065; transform: translateY(-1px); }
+    .btn-gold  { background: #B8860B; color: #fff; }
+    .btn-gold:hover { background: #d4a017; }
+    .btn-gray  { background: #333; color: #777; cursor: not-allowed; }
+    .btn-full  { width: 100%; text-align: center; }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 13px; color: #aaa; margin-bottom: 6px; font-weight: 600; }
+    input[type=text], input[type=email], input[type=password], input[type=tel] {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 15px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border .2s;
+    }
+    input:focus { border-color: #1db954; }
+    input::placeholder { color: #555; }
+
+    /* ── Stats grid ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .stat-card {
+      background: #1a1a1a;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .stat-val   { font-size: 34px; font-weight: 800; color: #1db954; }
+    .stat-lbl   { font-size: 12px; color: #777; margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+    /* ── Tables ── */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #1e1e1e; }
+    th { color: #777; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    td { color: #ddd; }
+
+    /* ── Misc ── */
+    h1 { font-size: 30px; font-weight: 800; margin-bottom: 8px; }
+    h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #eee; }
+    .muted { color: #666; font-size: 13px; }
+    .green  { color: #1db954 !important; }
+    .gold   { color: #B8860B !important; }
+    .red    { color: #f55 !important; }
+    .center { text-align: center; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="re">Re</span><span class="cred">Cred</span></div>
+  <div>
+    <a href="{{ url_for('index') }}">Home</a>
+    {% if user %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('offers') }}">Offers</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap">
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
